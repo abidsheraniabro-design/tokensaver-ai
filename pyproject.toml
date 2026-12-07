@@ -26,6 +26,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# The MCP server dependency is installed by default. This extra exists so
+# `pip install "tokensaver-ai[mcp]"` works when installing with --no-deps.
+mcp = ["mcp>=1.2.0"]
 # Exact token counts (cl100k_base). Without it a deterministic regex counter is used.
 tokens = ["tiktoken>=0.7.0"]
 # Precise multi-language parsing. Without it, Python uses the built-in AST and
