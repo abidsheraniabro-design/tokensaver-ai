@@ -20,6 +20,7 @@ def test_tool_count() -> None:
 
 
 def test_build_server_requires_sdk(monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, "mcp.server.mcpserver", None)
     monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", None)
     with pytest.raises(RuntimeError) as excinfo:
         build_server()

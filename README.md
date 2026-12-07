@@ -163,6 +163,9 @@ Run the server over stdio (the default):
 tokensaver-mcp --root /absolute/path/to/repo
 ```
 
+Both MCP Python SDK generations are supported: v1 (`FastMCP`) and v2
+(`MCPServer`). `pip install 'mcp>=1.2'` installs the current release.
+
 Or:
 
 ```bash

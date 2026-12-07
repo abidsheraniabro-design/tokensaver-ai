@@ -2,7 +2,9 @@
 
 The SDK is imported lazily so the rest of the package (and the CLI) works when
 ``mcp`` is not installed. Install it with ``pip install 'tokensaver-ai[mcp]'``
-or ``pip install 'mcp>=1.2'``.
+or ``pip install 'mcp>=1.2'``. Both SDK generations are supported: v1 exposes
+``mcp.server.fastmcp.FastMCP`` and v2 renames it to
+``mcp.server.mcpserver.MCPServer``.
 """
 
 from __future__ import annotations
@@ -31,28 +33,42 @@ only from measured token counts, never estimated.
 """
 
 
+_MCP_V2 = False
+
+
 def build_server(
     root: str | None = None,
     config_path: str | None = None,
     host: str = "127.0.0.1",
     port: int = 8000,
 ):
-    """Create a FastMCP server bound to the given repository root."""
+    """Create a FastMCP/MCPServer instance bound to the given repository root."""
+    global _MCP_V2
     try:
-        from mcp.server.fastmcp import FastMCP  # type: ignore import-not-found
-    except Exception as exc:  # pragma: no cover - optional dependency
-        raise RuntimeError(
-            "The MCP SDK is not installed. Install it with "
-            "`pip install 'mcp>=1.2'` (or `pip install 'tokensaver-ai[mcp]'`)."
-        ) from exc
+        # MCP SDK 2.x renamed FastMCP to MCPServer.
+        from mcp.server.mcpserver import MCPServer as FastMCP  # type: ignore
+
+        _MCP_V2 = True
+    except Exception:
+        try:
+            from mcp.server.fastmcp import FastMCP  # type: ignore import-not-found
+
+            _MCP_V2 = False
+        except Exception as exc:  # pragma: no cover - optional dependency
+            raise RuntimeError(
+                "The MCP SDK is not installed. Install it with "
+                "`pip install 'mcp>=1.2'` (or `pip install 'tokensaver-ai[mcp]'`)."
+            ) from exc
 
     tools = TokenSaverTools(root=root, config_path=config_path)
-    server = FastMCP(
-        name="tokensaver-ai",
-        instructions=INSTRUCTIONS,
-        host=host,
-        port=port,
-    )
+    options: dict[str, Any] = {
+        "name": "tokensaver-ai",
+        "instructions": INSTRUCTIONS,
+    }
+    if not _MCP_V2:
+        # v1 keeps HTTP binding on the constructor; v2 moves it to run().
+        options.update(host=host, port=port)
+    server = FastMCP(**options)
 
     @server.tool()
     def index_repository(
@@ -247,10 +263,20 @@ def main(argv: list[str] | None = None) -> int:
         "code stays local, no network calls.",
         file=sys.stderr,
     )
-    try:
-        server.run(transport=args.transport)
-    except TypeError:  # older SDK without the transport argument
-        server.run()
+    if _MCP_V2:
+        if args.transport == "stdio":
+            server.run(transport="stdio")
+        else:
+            server.run(
+                transport=args.transport,
+                host=args.host,
+                port=args.port,
+            )
+    else:
+        try:
+            server.run(transport=args.transport)
+        except TypeError:  # older SDK without the transport argument
+            server.run()
     return 0
 
 
