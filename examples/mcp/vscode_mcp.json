@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "tokensaver": {
+      "type": "stdio",
+      "command": "tokensaver-mcp",
+      "args": ["--root", "/absolute/path/to/your/repo"]
+    }
+  }
+}

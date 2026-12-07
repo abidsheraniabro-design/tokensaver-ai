@@ -1,0 +1,47 @@
+# Copy to `tokensaver.toml` at the root of the repository you want to index.
+# Every key is optional; omitted keys use the defaults shown here.
+
+[tokensaver]
+# Where the SQLite index is written. Relative to the repository root.
+# The directory is created automatically and is safe to delete.
+db_path = ".tokensaver/index.sqlite3"
+
+# Files larger than this are skipped (bytes). Keeps generated/vendored blobs out.
+max_file_bytes = 1500000
+
+# Worker processes used while parsing. 0 means "choose automatically".
+workers = 0
+
+# Dimension of the built-in local hashing embedder (no model download).
+embed_dim = 512
+
+# Default token budget for get_relevant_context.
+token_budget = 4000
+
+# Default number of results for search_codebase.
+search_limit = 10
+
+# Default maximum number of symbols packed into one context response.
+max_context_items = 12
+
+# If set, only files matching these globs are indexed.
+include = []
+
+# Files matching these globs are always skipped (in addition to the built-ins).
+exclude = ["*.min.js", "*.min.css", "*.map", "*.generated.*", "*.lock"]
+
+# Extra directory names to skip. The built-in list already covers .git,
+# node_modules, .venv, dist, build, target, __pycache__ and friends.
+ignore_dirs = []
+
+# Token counter: "auto" (tiktoken when installed, otherwise the deterministic
+# heuristic counter), "tiktoken", or "heuristic". The name and exactness of the
+# counter used are always reported.
+counter = "auto"
+
+# Embedder backend. "hashing" is the built-in, dependency-free local embedder.
+embedder = "hashing"
+
+# Add one-line signatures of related symbols (same file and direct imports) to
+# context responses. They are not expanded, but help the agent navigate.
+include_related_signatures = true

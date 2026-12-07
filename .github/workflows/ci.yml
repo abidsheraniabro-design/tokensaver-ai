@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (py${{ matrix.python-version }}, ${{ matrix.extras }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.11"
+            extras: "dev"
+          - python-version: "3.12"
+            extras: "dev"
+          - python-version: "3.12"
+            extras: "dev,all"
+          - python-version: "3.13"
+            extras: "dev,all"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[${{ matrix.extras }}]"
+
+      - name: Report active backends
+        run: |
+          python - <<'PY'
+          from tokensaver.parsers import parser_backends
+          from tokensaver.tokens import TokenCounter
+          from tokensaver.embedder import HashingEmbedder
+          print("parsers:", parser_backends())
+          print("counter:", TokenCounter("auto").describe())
+          print("embedder:", HashingEmbedder().name, HashingEmbedder().dim)
+          PY
+
+      - name: Byte-compile
+        run: python -m compileall -q src tests
+
+      - name: Test
+        run: pytest -ra
+
+  build:
+    name: build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tooling
+        run: python -m pip install --upgrade build
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

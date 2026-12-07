@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tokensaver-ai"
+version = "0.1.0"
+description = "Local codebase context compiler and MCP server for AI coding agents."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "TokenSaver AI contributors" }]
+keywords = ["mcp", "ai", "codebase", "context", "tree-sitter", "sqlite", "rag"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "mcp>=1.2.0",
+]
+
+[project.optional-dependencies]
+# Exact token counts (cl100k_base). Without it a deterministic regex counter is used.
+tokens = ["tiktoken>=0.7.0"]
+# Precise multi-language parsing. Without it, Python uses the built-in AST and
+# other languages use the regex backend.
+treesitter = ["tree-sitter>=0.23.0", "tree-sitter-language-pack>=0.5.0"]
+# Faster semantic search on large repositories.
+numpy = ["numpy>=1.24"]
+all = [
+    "tiktoken>=0.7.0",
+    "tree-sitter>=0.23.0",
+    "tree-sitter-language-pack>=0.5.0",
+    "numpy>=1.24",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+
+[project.scripts]
+tokensaver = "tokensaver.cli:main"
+tokensaver-mcp = "tokensaver.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/abidsheraniabro-design/tokensaver-ai"
+Issues = "https://github.com/abidsheraniabro-design/tokensaver-ai/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["tokensaver"]
